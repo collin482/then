@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Symmetrical OLED Carbon clock dial -->
+    <path
+        android:fillColor="#FF121212"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.4"
+        android:pathData="M54,25 A21,21 0 1,0 54,67 A21,21 0 1,0 54,25 Z" />
+
+    <!-- Subtle 12 o'clock tick -->
+    <path
+        android:strokeColor="#FF94A3B8"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,29.5 L54,33.5" />
+
+    <!-- Watchmaker-symmetrical 10:10 hands -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M45,40 L54,46 L63,40" />
+
+    <!-- Center pivot -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,43.7 A2.3,2.3 0 1,0 54,48.3 A2.3,2.3 0 1,0 54,43.7 Z" />
+
+    <!-- Clean OLED black cutout halo separating pill from clock ring -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M37,61 L71,61 A11,11 0 0,1 82,72 A11,11 0 0,1 71,83 L37,83 A11,11 0 0,1 26,72 A11,11 0 0,1 37,61 Z" />
+
+    <!-- Crisp white wide [- | +] pill -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M37,63.5 L71,63.5 A8.5,8.5 0 0,1 79.5,72 A8.5,8.5 0 0,1 71,80.5 L37,80.5 A8.5,8.5 0 0,1 28.5,72 A8.5,8.5 0 0,1 37,63.5 Z" />
+
+    <!-- Minus symbol (left, symmetrical around x=41.5) -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:pathData="M36.5,72 L46.5,72" />
+
+    <!-- Subtle center divider -->
+    <path
+        android:strokeColor="#FFCBD5E1"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M54,67.5 L54,76.5" />
+
+    <!-- Plus symbol (right, symmetrical around x=66.5) -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:pathData="M61.5,72 L71.5,72 M66.5,67 L66.5,77" />
+</vector>

@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Then</title>
+<style>
+  :root{
+    --bg: #000000;
+    --surface: #121212;
+    --surface-raised: #1E1E1E;
+    --surface-deep: #0A0A0A;
+    --ink: #FFFFFF;
+    --ink-dim: #9A9A9A;
+    --ink-muted: #666666;
+    --accent: #FFFFFF;
+    --accent-fg: #000000;
+    --slate: #94A3B8;
+    --slate-soft: #CBD5E1;
+    --line: #2C2C2C;
+    --line-hi: #3F3F3F;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-num: ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  .hidden { display: none !important; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: var(--bg);
+  }
+
+  /* ---- Header ---- */
+  header.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px 8px;
+    flex-shrink: 0;
+  }
+
+  .header-titles { min-width: 0; }
+  .eyebrow {
+    font-family: var(--font-num);
+    font-size: 11px;
+    letter-spacing: 0.20em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+  header.app-header h1 {
+    margin: 3px 0 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    padding: 0;
+  }
+  .icon-btn.dim { color: var(--ink-dim); }
+  .icon-btn:active { background: var(--surface-raised); }
+  .info-glyph {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* ---- Main scrollable/expanded body ---- */
+  main.app-body {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 16px 12px;
+  }
+
+  .mode-pane {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100%;
+  }
+  .mode-pane.hidden { display: none; }
+
+  /* ---- Cards ---- */
+  section.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    flex-shrink: 0;
+  }
+
+  section.result-card {
+    background: var(--surface);
+    border: 1px solid var(--line-hi);
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 1 auto;
+    cursor: pointer;
+  }
+  section.result-card.compact-flex {
+    flex: 0 0 auto;
+    padding: 16px;
+  }
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .section-label {
+    font-family: var(--font-num);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .result-kicker {
+    font-family: var(--font-num);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 6px;
+  }
+
+  .result-time {
+    font-family: var(--font-num);
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .result-time.sub-tint { color: var(--slate-soft); }
+  .result-time.medium { font-size: 36px; }
+  .result-time .ampm {
+    font-size: 21px;
+    margin-left: 6px;
+    color: var(--ink-dim);
+    font-weight: 600;
+  }
+  .result-time .unit-sm {
+    font-size: 18px;
+    color: var(--ink-dim);
+    font-weight: 500;
+    margin: 0 4px;
+  }
+
+  .result-note {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-dim);
+    letter-spacing: 0.02em;
+  }
+  .result-note.flag {
+    color: var(--slate);
+    font-weight: 600;
+  }
+
+  /* ---- Pills / Small Buttons ---- */
+  .pill-btn {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-fg);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    user-select: none;
+    line-height: 1.1;
+  }
+  .pill-btn.ghost {
+    background: transparent;
+    color: var(--ink-dim);
+    border-color: var(--line);
+  }
+  .pill-btn.subtle {
+    background: var(--surface-raised);
+    color: var(--ink);
+    border-color: var(--line-hi);
+  }
+  .pill-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .pill-btn:active:not(:disabled) { opacity: 0.78; }
+
+  .res-actions {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ---- Multi-step log (vertically expanding, never truncated horizontally) ---- */
+  .step-log {
+    margin-top: 12px;
+    background: var(--surface-deep);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: left;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+  .step-log.hidden { display: none; }
+  .step-log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #1E1E1E;
+  }
+  .step-log-title {
+    font-family: var(--font-num);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .text-link-btn {
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+  .step-log-item {
+    font-family: var(--font-num);
+    font-size: 12px;
+    line-height: 1.45;
+    color: #D4D4D8;
+    word-break: break-word;
+  }
+  .step-log-item .idx { color: var(--ink-muted); margin-right: 4px; }
+
+  /* ---- Steppers & Number Inputs ---- */
+  .field-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    row-gap: 10px;
+  }
+
+  .stepper-group {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .step-btn {
+    width: 42px;
+    min-height: 48px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 1;
+    font-family: var(--font-num);
+    cursor: pointer;
+    flex-shrink: 0;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .step-btn:active { background: rgba(255,255,255,0.14); }
+
+  input[type="number"], input[type="text"].num-input {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-num);
+    font-size: 23px;
+    font-weight: 600;
+    text-align: center;
+    -moz-appearance: textfield;
+    padding: 4px 0;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"]:focus, input[type="text"].num-input:focus {
+    outline: 2px solid var(--ink);
+    outline-offset: -3px;
+    border-radius: 6px;
+  }
+  input[type="number"]::placeholder, input[type="text"].num-input::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+
+  .colon {
+    font-family: var(--font-num);
+    font-size: 22px;
+    color: var(--ink-dim);
+    flex-shrink: 0;
+  }
+
+  /* ---- AM / PM toggles (full row normally, compact inline in keyboard mode) ---- */
+  .toggle-group {
+    display: flex;
+    gap: 8px;
+    flex: 1 0 100%;
+  }
+  .toggle-btn {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 12px;
+    min-height: 42px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    color: var(--ink-dim);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .inline-ampm {
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+  .inline-ampm button {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    color: var(--ink-dim);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .inline-ampm button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  /* ---- Segmented controls ---- */
+  .segmented {
+    display: flex;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 10px;
+    gap: 4px;
+  }
+  .segmented button {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 6px;
+    min-height: 38px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-dim);
+    cursor: pointer;
+    user-select: none;
+  }
+  .segmented button.active { background: var(--accent); color: var(--accent-fg); }
+  .segmented button.active.sub { background: var(--slate); color: var(--accent-fg); }
+
+  .two-cols { display: flex; gap: 10px; }
+  .col-field { flex: 1 1 0; min-width: 0; text-align: center; }
+  .col-field .unit {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+  }
+  .unit-helper {
+    color: var(--slate);
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: 4px;
+    font-family: var(--font-num);
+  }
+
+  /* ---- Zone seasonal banner & chips ---- */
+  .tz-banner {
+    background: var(--surface-deep);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--slate-soft);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .tz-banner strong { color: var(--ink); font-weight: 700; }
+  .tz-live-line {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #242424;
+    font-family: var(--font-num);
+    font-size: 12px;
+    color: var(--slate-soft);
+  }
+  .zone-chip .z-off {
+    font-family: var(--font-num);
+    font-size: 10.5px;
+    margin-left: 5px;
+    opacity: 0.78;
+  }
+
+  /* ---- Split mini stepper ---- */
+  .mini-stepper {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .mini-stepper button {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-num);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .mini-stepper button:active { background: rgba(255,255,255,0.14); }
+  .mini-stepper span, .mini-stepper input {
+    min-width: 34px;
+    width: 38px;
+    height: 34px;
+    min-height: 34px;
+    text-align: center;
+    font-family: var(--font-num);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 34px;
+    padding: 0;
+  }
+
+  /* ---- Totals Repeat row & Stacked items ---- */
+  .repeat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .repeat-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #D4D4D8;
+  }
+  .primary-action-btn {
+    padding: 9px 14px;
+    min-height: 38px;
+    border-radius: 11px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .primary-action-btn:active { opacity: 0.8; }
+
+  .items-card {
+    flex: 1 1 0;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+  }
+  .items-list {
+    flex: 1 1 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    background: #1A1A1A;
+    border: 1px solid #282828;
+    border-radius: 11px;
+    font-family: var(--font-num);
+    font-size: 12.5px;
+  }
+  .item-row .item-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-dim);
+  }
+  .item-del {
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 700;
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+  .empty-hint {
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+    padding: 16px 8px;
+  }
+
+  /* ---- Convert sub-tabs & zone chips ---- */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .sub-tabs button {
+    padding: 9px 4px;
+    min-height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-dim);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sub-tabs button.active { background: var(--accent); color: var(--accent-fg); }
+
+  .zone-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .zone-chip {
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: #181818;
+    color: #D4D4D8;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .zone-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  /* ---- Bottom 4-word navigation bar ---- */
+  nav.bottom-nav {
+    flex-shrink: 0;
+    padding: 8px 12px 10px;
+    background: #080808;
+    border-top: 1px solid #1E1E1E;
+  }
+  .bottom-nav-inner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .bottom-nav-inner button {
+    padding: 10px 4px;
+    min-height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-dim);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+  .bottom-nav-inner button.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  /* ---- Copy toast ---- */
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    z-index: 60;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ---- Modal bottom sheets (Info & Settings) ---- */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .sheet-backdrop.hidden { display: none; }
+  .sheet-panel {
+    width: 100%;
+    max-width: 480px;
+    max-height: 84vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-top: 1px solid var(--line-hi);
+    border-radius: 24px 24px 0 0;
+    padding: 18px 18px 26px;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sheet-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .sheet-summary {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #E5E5E5;
+    margin: 0 0 12px;
+  }
+  .sheet-box {
+    background: var(--surface-deep);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .sheet-box ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #CCCCCC;
+  }
+  .sheet-box li { margin-bottom: 8px; }
+  .sheet-box li:last-child { margin-bottom: 0; }
+  .sheet-tip {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-dim);
+    margin: 0;
+  }
+
+  .setting-block { margin-bottom: 14px; }
+  .setting-label {
+    font-size: 13px;
+    color: var(--ink-dim);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .step-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .step-pills button {
+    padding: 10px 4px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    color: var(--ink-dim);
+    font-family: var(--font-num);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .step-pills button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+  .setting-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .setting-toggle input { width: 18px; height: 18px; accent-color: #FFFFFF; }
+
+  .offline-foot {
+    text-align: center;
+    font-size: 11px;
+    color: #525252;
+    margin-top: 6px;
+  }
+
+  /* ---- Dynamic Gboard Compact Mode (native IME signal OR short viewport) ---- */
+  body.kb-open header.app-header,
+  body.kb-open nav.bottom-nav,
+  body.kb-open .kb-hide { display: none !important; }
+
+  body.kb-open main.app-body { padding: 6px 12px 6px; gap: 8px; }
+  body.kb-open .mode-pane { gap: 8px; }
+  body.kb-open section.result-card {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    text-align: left;
+  }
+  body.kb-open .result-kicker,
+  body.kb-open .res-actions,
+  body.kb-open .step-log { display: none !important; }
+  body.kb-open .result-time { font-size: 26px; }
+  body.kb-open .result-time.medium { font-size: 22px; }
+  body.kb-open .result-time .ampm { font-size: 14px; }
+  body.kb-open .result-time .unit-sm { font-size: 13px; }
+  body.kb-open .result-note { margin-top: 0; font-size: 11.5px; text-align: right; }
+  body.kb-open section.card { padding: 9px 11px; }
+  body.kb-open .label-row { margin-bottom: 6px; }
+  body.kb-open .step-btn { min-height: 38px; width: 36px; font-size: 19px; }
+  body.kb-open input[type="number"],
+  body.kb-open input[type="text"].num-input { min-height: 38px; font-size: 19px; }
+  body.kb-open .toggle-group { display: none !important; }
+  body.kb-open .inline-ampm { display: inline-flex !important; }
+  body.kb-open .segmented { margin-bottom: 7px; padding: 3px; }
+  body.kb-open .segmented button { min-height: 32px; padding: 6px 4px; font-size: 12px; }
+  body.kb-open .col-field .unit { margin-top: 3px; font-size: 10px; }
+
+  @media (max-height: 540px) {
+    header.app-header, nav.bottom-nav, .kb-hide { display: none !important; }
+    main.app-body { padding: 6px 12px 6px; gap: 8px; }
+    .mode-pane { gap: 8px; }
+    section.result-card {
+      flex: 0 0 auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      text-align: left;
+    }
+    .result-kicker, .res-actions, .step-log { display: none !important; }
+    .result-time { font-size: 26px; }
+    .result-time.medium { font-size: 22px; }
+    .result-time .ampm { font-size: 14px; }
+    .result-time .unit-sm { font-size: 13px; }
+    .result-note { margin-top: 0; font-size: 11.5px; text-align: right; }
+    section.card { padding: 9px 11px; }
+    .label-row { margin-bottom: 6px; }
+    .step-btn { min-height: 38px; width: 36px; font-size: 19px; }
+    input[type="number"], input[type="text"].num-input { min-height: 38px; font-size: 19px; }
+    .toggle-group { display: none !important; }
+    .inline-ampm { display: inline-flex !important; }
+    .segmented { margin-bottom: 7px; padding: 3px; }
+    .segmented button { min-height: 32px; padding: 6px 4px; font-size: 12px; }
+    .col-field .unit { margin-top: 3px; font-size: 10px; }
+  }
+
+  @media (max-width: 350px) {
+    .step-btn { width: 36px; }
+    input[type="number"], input[type="text"].num-input { font-size: 20px; }
+    .result-time { font-size: 42px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="toast" id="copyToast" role="status" aria-live="polite">Copied</div>
+
+  <header class="app-header">
+    <div class="header-titles">
+      <div class="eyebrow" id="headerEyebrow">Then</div>
+      <h1 id="headerQuestion">What time will it be?</h1>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="infoBtn" aria-label="About this mode">
+        <span class="info-glyph" aria-hidden="true">i</span>
+      </button>
+      <button type="button" class="icon-btn dim" id="settingsBtn" aria-label="Settings">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-body">
+    <!-- ==================== MODE 1: THEN ==================== -->
+    <div class="mode-pane" id="pane-then">
+      <section class="result-card" id="thenResultCard" aria-live="polite">
+        <div class="result-kicker">Result · Tap to copy</div>
+        <div class="result-time" id="resultTime">&mdash;</div>
+        <div class="result-note" id="resultNote"></div>
+        <div class="step-log hidden" id="stepLog">
+          <div class="step-log-head">
+            <span class="step-log-title">Steps so far</span>
+            <button type="button" class="text-link-btn" id="clearStepsBtn">Clear steps</button>
+          </div>
+          <div id="stepLogItems"></div>
+        </div>
+        <div class="res-actions">
+          <button type="button" class="pill-btn subtle" id="nextStepBtn">+ Next step &rarr;</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="label-row">
+          <span class="section-label">Starting from</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="inline-ampm">
+              <button type="button" id="amBtnInline" class="active">AM</button>
+              <button type="button" id="pmBtnInline">PM</button>
+            </span>
+            <button type="button" class="pill-btn" id="nowBtn">Use current time</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-adjust="hour" data-delta="-1" aria-label="Decrease start hour">&minus;</button>
+            <input type="number" id="hourInput" min="1" max="12" value="12" inputmode="numeric" aria-label="Start hour">
+            <button type="button" class="step-btn" data-adjust="hour" data-delta="1" aria-label="Increase start hour">+</button>
+          </div>
+          <span class="colon" aria-hidden="true">:</span>
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-adjust="minute" data-delta="-1" aria-label="Decrease start minute">&minus;</button>
+            <input type="number" id="minuteInput" min="0" max="59" value="00" inputmode="numeric" aria-label="Start minute">
+            <button type="button" class="step-btn" data-adjust="minute" data-delta="1" aria-label="Increase start minute">+</button>
+          </div>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn active" id="amBtn">AM</button>
+            <button type="button" class="toggle-btn" id="pmBtn">PM</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="label-row">
+          <span class="section-label">Then</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="section-label" id="stepReadout" style="color:var(--ink-muted);text-transform:none;letter-spacing:0.04em;"></span>
+            <button type="button" class="pill-btn ghost" id="resetDurBtn">Reset</button>
+          </div>
+        </div>
+        <div class="segmented">
+          <button type="button" id="addModeBtn" class="active add">+ Add time</button>
+          <button type="button" id="subModeBtn" class="sub">&minus; Subtract time</button>
+        </div>
+        <div class="two-cols">
+          <div class="col-field">
+            <div class="stepper-group">
+              <button type="button" class="step-btn" data-adjust="addHours" data-delta="-1" aria-label="Decrease hours">&minus;</button>
+              <input type="number" id="addHoursInput" min="0" value="0" inputmode="numeric" aria-label="Hours">
+              <button type="button" class="step-btn" data-adjust="addHours" data-delta="1" aria-label="Increase hours">+</button>
+            </div>
+            <span class="unit">Hours</span>
+          </div>
+          <div class="col-field">
+            <div class="stepper-group">
+              <button type="button" class="step-btn" data-adjust="addMinutes" data-delta="-1" aria-label="Decrease minutes">&minus;</button>
+              <input type="number" id="addMinutesInput" min="0" value="0" inputmode="numeric" aria-label="Minutes">
+              <button type="button" class="step-btn" data-adjust="addMinutes" data-delta="1" aria-label="Increase minutes">+</button>
+            </div>
+            <span class="unit">Minutes<span class="unit-helper" id="rawMinHelper"></span></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== MODE 2: BETWEEN ==================== -->
+    <div class="mode-pane hidden" id="pane-between">
+      <section class="result-card" id="betweenResultCard" aria-live="polite">
+        <div class="result-kicker">Time between · Tap to copy</div>
+        <div class="result-time medium" id="betweenResult">&mdash;</div>
+        <div class="result-note" id="betweenNote"></div>
+        <div class="res-actions">
+          <span style="font-size:12px;color:var(--ink-dim);">Split evenly &divide;</span>
+          <div class="mini-stepper">
+            <button type="button" id="splitDecBtn" aria-label="Decrease split">&minus;</button>
+            <span id="splitVal">1</span>
+            <button type="button" id="splitIncBtn" aria-label="Increase split">+</button>
+          </div>
+        </div>
+        <div class="result-note flag res-actions" id="splitReadout" style="display:none;margin-top:8px;"></div>
+      </section>
+
+      <section class="card">
+        <div class="label-row">
+          <span class="section-label">From</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="inline-ampm">
+              <button type="button" id="fromAmInline" class="active">AM</button>
+              <button type="button" id="fromPmInline">PM</button>
+            </span>
+            <button type="button" class="pill-btn subtle" id="betweenNowBtn">Use now</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-bet="fh" data-delta="-1" aria-label="Decrease from hour">&minus;</button>
+            <input type="number" id="fromHourInput" min="1" max="12" value="10" inputmode="numeric" aria-label="From hour">
+            <button type="button" class="step-btn" data-bet="fh" data-delta="1" aria-label="Increase from hour">+</button>
+          </div>
+          <span class="colon" aria-hidden="true">:</span>
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-bet="fm" data-delta="-1" aria-label="Decrease from minute">&minus;</button>
+            <input type="number" id="fromMinInput" min="0" max="59" value="40" inputmode="numeric" aria-label="From minute">
+            <button type="button" class="step-btn" data-bet="fm" data-delta="1" aria-label="Increase from minute">+</button>
+          </div>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn" id="fromAmBtn">AM</button>
+            <button type="button" class="toggle-btn active" id="fromPmBtn">PM</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="label-row">
+          <span class="section-label">To</span>
+          <span class="inline-ampm">
+            <button type="button" id="toAmInline" class="active">AM</button>
+            <button type="button" id="toPmInline">PM</button>
+          </span>
+        </div>
+        <div class="field-row">
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-bet="th" data-delta="-1" aria-label="Decrease to hour">&minus;</button>
+            <input type="number" id="toHourInput" min="1" max="12" value="6" inputmode="numeric" aria-label="To hour">
+            <button type="button" class="step-btn" data-bet="th" data-delta="1" aria-label="Increase to hour">+</button>
+          </div>
+          <span class="colon" aria-hidden="true">:</span>
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-bet="tm" data-delta="-1" aria-label="Decrease to minute">&minus;</button>
+            <input type="number" id="toMinInput" min="0" max="59" value="15" inputmode="numeric" aria-label="To minute">
+            <button type="button" class="step-btn" data-bet="tm" data-delta="1" aria-label="Increase to minute">+</button>
+          </div>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn active" id="toAmBtn">AM</button>
+            <button type="button" class="toggle-btn" id="toPmBtn">PM</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== MODE 3: TOTALS ==================== -->
+    <div class="mode-pane hidden" id="pane-totals">
+      <section class="result-card compact-flex" id="totalsResultCard" aria-live="polite">
+        <div class="result-kicker" id="totalsKicker">Total duration · Tap to copy</div>
+        <div class="result-time medium" id="totalsResult">0 min</div>
+        <div class="result-note flag" id="totalsFinishNote"></div>
+      </section>
+
+      <section class="card">
+        <div class="label-row">
+          <span class="section-label">Enter a duration</span>
+          <span class="section-label" id="totalsEntryPreview" style="color:var(--slate);text-transform:none;letter-spacing:0;"></span>
+        </div>
+        <div class="two-cols">
+          <div class="col-field">
+            <div class="stepper-group">
+              <button type="button" class="step-btn" data-tot="min" data-delta="-1" aria-label="Decrease duration minutes">&minus;</button>
+              <input type="number" id="totMinInput" min="0" value="0" inputmode="numeric" aria-label="Duration minutes">
+              <button type="button" class="step-btn" data-tot="min" data-delta="1" aria-label="Increase duration minutes">+</button>
+            </div>
+            <span class="unit">Minutes</span>
+          </div>
+          <div class="col-field">
+            <div class="stepper-group">
+              <button type="button" class="step-btn" data-tot="sec" data-delta="-1" aria-label="Decrease duration seconds">&minus;</button>
+              <input type="number" id="totSecInput" min="0" value="00" inputmode="numeric" aria-label="Duration seconds">
+              <button type="button" class="step-btn" data-tot="sec" data-delta="1" aria-label="Increase duration seconds">+</button>
+            </div>
+            <span class="unit">Seconds</span>
+          </div>
+        </div>
+
+        <div class="repeat-row">
+          <div class="repeat-left">
+            <span>Repeat</span>
+            <div class="mini-stepper">
+              <button type="button" id="repDecBtn" aria-label="Decrease repeat count">&minus;</button>
+              <input type="number" id="totRepInput" min="1" value="1" inputmode="numeric" aria-label="Repeat count">
+              <button type="button" id="repIncBtn" aria-label="Increase repeat count">+</button>
+            </div>
+            <span id="repUnitLabel" style="color:var(--ink-dim);">time</span>
+          </div>
+          <button type="button" class="primary-action-btn" id="totAddBtn">+ Add to list</button>
+        </div>
+      </section>
+
+      <section class="card items-card kb-hide">
+        <div class="label-row" style="margin-bottom:8px;">
+          <span class="section-label">Items in total</span>
+          <button type="button" class="text-link-btn" id="totClearBtn" style="display:none;">Clear list</button>
+        </div>
+        <div class="items-list" id="totItemsList"></div>
+      </section>
+    </div>
+
+    <!-- ==================== MODE 4: CONVERT ==================== -->
+    <div class="mode-pane hidden" id="pane-convert">
+      <div class="sub-tabs" role="tablist">
+        <button type="button" class="active" data-csub="24h" id="subTab24h">24-Hour</button>
+        <button type="button" data-csub="dec" id="subTabDec">Decimals</button>
+        <button type="button" data-csub="tz" id="subTabTz">Time Zone</button>
+      </div>
+
+      <section class="result-card" id="convertResultCard" aria-live="polite">
+        <div class="result-kicker" id="convertKicker">12-Hour time · Tap to copy</div>
+        <div class="result-time" id="convertResult">&mdash;</div>
+        <div class="result-note" id="convertNote"></div>
+        <div class="tz-live-line res-actions hidden" id="tzLiveReadout"></div>
+      </section>
+
+      <div class="tz-banner kb-hide hidden" id="azSyncBanner"></div>
+
+      <!-- Sub-pane: 24-Hour -->
+      <section class="card" id="csub-24h">
+        <div class="label-row">
+          <span class="section-label">24-hour clock (00–23)</span>
+        </div>
+        <div class="field-row">
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-c24="h" data-delta="-1" aria-label="Decrease 24-hour hour">&minus;</button>
+            <input type="number" id="c24HourInput" min="0" max="23" value="19" inputmode="numeric" aria-label="24-hour hour">
+            <button type="button" class="step-btn" data-c24="h" data-delta="1" aria-label="Increase 24-hour hour">+</button>
+          </div>
+          <span class="colon" aria-hidden="true">:</span>
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-c24="m" data-delta="-1" aria-label="Decrease 24-hour minute">&minus;</button>
+            <input type="number" id="c24MinInput" min="0" max="59" value="45" inputmode="numeric" aria-label="24-hour minute">
+            <button type="button" class="step-btn" data-c24="m" data-delta="1" aria-label="Increase 24-hour minute">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sub-pane: Decimals & Raw Minutes -->
+      <section class="card hidden" id="csub-dec">
+        <div class="segmented">
+          <button type="button" id="decHoursModeBtn" class="active">Decimal hours</button>
+          <button type="button" id="rawMinsModeBtn">Raw minutes</button>
+        </div>
+        <div id="decHoursWrap">
+          <div class="stepper-group">
+            <button type="button" class="step-btn" id="decHrDecBtn" aria-label="Decrease decimal hours">&minus;</button>
+            <input type="text" class="num-input" id="decHoursInput" value="2.4" inputmode="decimal" aria-label="Decimal hours">
+            <button type="button" class="step-btn" id="decHrIncBtn" aria-label="Increase decimal hours">+</button>
+          </div>
+        </div>
+        <div id="rawMinsWrap" class="hidden">
+          <div class="stepper-group">
+            <button type="button" class="step-btn" id="rawMinDecBtn" aria-label="Decrease raw minutes">&minus;</button>
+            <input type="number" id="rawMinsInput" min="0" value="148" inputmode="numeric" aria-label="Raw minutes">
+            <button type="button" class="step-btn" id="rawMinIncBtn" aria-label="Increase raw minutes">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sub-pane: Offline Time Zone -->
+      <section class="card hidden" id="csub-tz">
+        <div class="label-row" style="flex-wrap:wrap;row-gap:6px;">
+          <span class="section-label" id="tzInputLabel">Arizona Time</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="inline-ampm">
+              <button type="button" id="tzAmInline">AM</button>
+              <button type="button" id="tzPmInline" class="active">PM</button>
+            </span>
+            <button type="button" class="pill-btn" id="tzNowBtn">Use current time</button>
+            <button type="button" class="pill-btn subtle kb-hide" id="tzSwapBtn">&#8644; Swap</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-tz="h" data-delta="-1" aria-label="Decrease time zone hour">&minus;</button>
+            <input type="number" id="tzHourInput" min="1" max="12" value="7" inputmode="numeric" aria-label="Time zone hour">
+            <button type="button" class="step-btn" data-tz="h" data-delta="1" aria-label="Increase time zone hour">+</button>
+          </div>
+          <span class="colon" aria-hidden="true">:</span>
+          <div class="stepper-group">
+            <button type="button" class="step-btn" data-tz="m" data-delta="-1" aria-label="Decrease time zone minute">&minus;</button>
+            <input type="number" id="tzMinInput" min="0" max="59" value="30" inputmode="numeric" aria-label="Time zone minute">
+            <button type="button" class="step-btn" data-tz="m" data-delta="1" aria-label="Increase time zone minute">+</button>
+          </div>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn" id="tzAmBtn">AM</button>
+            <button type="button" class="toggle-btn active" id="tzPmBtn">PM</button>
+          </div>
+        </div>
+        <div class="zone-grid" id="zoneGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Calculator modes">
+    <div class="bottom-nav-inner">
+      <button type="button" class="active" data-mode="then" id="nav-then">Then</button>
+      <button type="button" data-mode="between" id="nav-between">Between</button>
+      <button type="button" data-mode="totals" id="nav-totals">Totals</button>
+      <button type="button" data-mode="convert" id="nav-convert">Convert</button>
+    </div>
+  </nav>
+
+  <!-- ==================== CONTEXT-AWARE (i) INFO SHEET ==================== -->
+  <div class="sheet-backdrop hidden" id="infoSheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow" id="infoEyebrow">Mode guide</div>
+          <div class="sheet-title" id="infoTitle"></div>
+        </div>
+        <button type="button" class="pill-btn" id="closeInfoBtn">Got it</button>
+      </div>
+      <p class="sheet-summary" id="infoSummary"></p>
+      <div class="sheet-box">
+        <div class="section-label">When you'd use this</div>
+        <ul id="infoExamples"></ul>
+      </div>
+      <p class="sheet-tip" id="infoTips"></p>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS SHEET ==================== -->
+  <div class="sheet-backdrop hidden" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow">Settings</div>
+          <div class="sheet-title" id="settingsTitle">Preferences</div>
+        </div>
+        <button type="button" class="pill-btn" id="closeSettingsBtn">Done</button>
+      </div>
+
+      <div class="setting-block">
+        <span class="setting-label">Minutes + / &minus; button step</span>
+        <div class="step-pills" id="minStepPills">
+          <button type="button" data-stepm="1">1m</button>
+          <button type="button" data-stepm="5">5m</button>
+          <button type="button" data-stepm="10">10m</button>
+          <button type="button" data-stepm="15">15m</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <span class="setting-label">Hours + / &minus; button step</span>
+        <div class="step-pills" id="hrStepPills">
+          <button type="button" data-steph="1">1h</button>
+          <button type="button" data-steph="2">2h</button>
+          <button type="button" data-steph="3">3h</button>
+          <button type="button" data-steph="6">6h</button>
+        </div>
+      </div>
+
+      <div class="offline-foot">Then v1.2 · Works 100% offline · Zero permissions</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = 'then_v12_state';
+
+  var MODE_META = {
+    then: {
+      eyebrow: 'Then',
+      question: 'What time will it be?',
+      help: {
+        title: 'Then — Add or Subtract Time',
+        summary: 'Find out what the clock will say after adding or subtracting hours and minutes—without carrying past 60 minutes or 12 o’clock in your head.',
+        examples: [
+          '“It’s 2:50 PM and this takes 2 hours 35 minutes — what time will it be when it ends?”',
+          '“I need to arrive at 6:00 PM. Subtract 35 min to drive, tap + Next step →, then subtract 20 min to get ready so I know when to start.”',
+          '“A movie says 148 minutes — type 148 right into Minutes and it both adds it and tells you = 2h 28m.”'
+        ],
+        tips: 'Tip: Tap the Result time anytime to copy it. Your entries stay saved automatically if you switch to another app.'
+      }
+    },
+    between: {
+      eyebrow: 'Between',
+      question: 'How long between two times?',
+      help: {
+        title: 'Between — Time Elapsed or Time Left',
+        summary: 'Find the exact hours and minutes between two 12-hour clock times—even across noon or overnight past midnight.',
+        examples: [
+          '“It’s 10:40 PM and my alarm is set for 6:15 AM — how much sleep am I actually going to get?”',
+          '“It’s 2:35 PM and my appointment is at 4:10 PM — how much time do I have before I leave?”',
+          '“I have from 1:15 PM to 4:00 PM for 3 tasks — bump Split evenly ÷ to 3 to see how much time I get per task.”'
+        ],
+        tips: 'Tip: If the “To” time is earlier than “From”, Then automatically counts overnight into the next day and labels it clearly.'
+      }
+    },
+    totals: {
+      eyebrow: 'Totals',
+      question: 'Add up minutes & seconds',
+      help: {
+        title: 'Totals — Minutes, Seconds & Repeats',
+        summary: 'Add up durations that include seconds (without carrying past 59 seconds in your head), or multiply a repeating interval.',
+        examples: [
+          '“I have three clips or tracks that are 3m 48s, 4m 35s, and 5m 22s — enter each one and tap + Add to list to see the combined total.”',
+          '“I’m doing 6 rounds of 2 min 45 sec — enter 2 min 45 sec and set Repeat to 6 times to see 16 min 30 sec instantly.”',
+          '“If I start all of this right now, what clock time will I finish?” (Shown automatically right under the total.)'
+        ],
+        tips: 'Tip: For a single repeating interval, you don’t even have to tap + Add to list—the total at the top updates live as you adjust Repeat.'
+      }
+    },
+    convert: {
+      eyebrow: 'Convert',
+      question: 'Translate time formats',
+      help: {
+        title: 'Convert — 24-Hour, Decimals & Zones',
+        summary: 'Translate awkward time formats into plain 12-hour AM/PM time or plain hours and minutes—with zero mental conversion.',
+        examples: [
+          '24-Hour: “A movie ticket or train schedule says 19:45 — what time is that in normal AM/PM?” (7:45 PM)',
+          'Decimals: “A schedule says 2.4 hours or 148 minutes — how many real hours and minutes is that?”',
+          'Time Zone: “What time is it in another time zone right now—or if it is 7:30 PM there, what time is it for me?” Tap ⇄ Swap to convert either way (100% offline, automatic Daylight Saving Time).'
+        ],
+        tips: 'Tip: Tap the big Result at the top of any converter to copy it to your clipboard.'
+      }
+    }
+  };
+
+  var ZONES = [
+    { id: 'America/Los_Angeles', label: 'Pacific (PT)' },
+    { id: 'America/Phoenix',     label: 'Arizona (AZ)' },
+    { id: 'America/Denver',      label: 'Mountain (MT)' },
+    { id: 'America/Chicago',     label: 'Central (CT)' },
+    { id: 'America/New_York',    label: 'Eastern (ET)' },
+    { id: 'Europe/London',       label: 'London (UK)' },
+    { id: 'Europe/Paris',        label: 'Central Europe' },
+    { id: 'UTC',                 label: 'UTC / GMT' },
+    { id: 'Asia/Tokyo',          label: 'Tokyo (JST)' }
+  ];
+
+  // ---- Shared state ----
+  var state = {
+    activeMode: 'then',
+    stepH: 1,
+    stepM: 1,
+    // Mode 1: Then
+    isPM: false,
+    mode: 'add',
+    trackingNow: true,
+    steps: [],
+    // Mode 2: Between
+    fromPM: true,
+    toPM: false,
+    split: 1,
+    // Mode 3: Totals
+    totItems: [],
+    // Mode 4: Convert
+    convertSub: '24h',
+    decMode: 'dec',
+    tzPM: true,
+    tzZone: 'America/Los_Angeles',
+    tzDir: 'fromLocal', // 'fromLocal' (Local -> Their time) | 'toLocal' (Their time -> Local)
+    tzTrackingNow: true
+  };
+
+  var clockTimer = null;
+  var lastCopyText = { then: '', between: '', totals: '', convert: '' };
+
+  // ---- DOM references ----
+  var copyToast      = document.getElementById('copyToast');
+  var headerEyebrow  = document.getElementById('headerEyebrow');
+  var headerQuestion = document.getElementById('headerQuestion');
+
+  // Mode 1
+  var hourInput       = document.getElementById('hourInput');
+  var minuteInput     = document.getElementById('minuteInput');
+  var amBtn           = document.getElementById('amBtn');
+  var pmBtn           = document.getElementById('pmBtn');
+  var amBtnInline     = document.getElementById('amBtnInline');
+  var pmBtnInline     = document.getElementById('pmBtnInline');
+  var addHoursInput   = document.getElementById('addHoursInput');
+  var addMinutesInput = document.getElementById('addMinutesInput');
+  var addModeBtn      = document.getElementById('addModeBtn');
+  var subModeBtn      = document.getElementById('subModeBtn');
+  var resultTime      = document.getElementById('resultTime');
+  var resultNote      = document.getElementById('resultNote');
+  var nowBtn          = document.getElementById('nowBtn');
+  var resetDurBtn     = document.getElementById('resetDurBtn');
+  var nextStepBtn     = document.getElementById('nextStepBtn');
+  var stepLog         = document.getElementById('stepLog');
+  var stepLogItems    = document.getElementById('stepLogItems');
+  var clearStepsBtn   = document.getElementById('clearStepsBtn');
+  var rawMinHelper    = document.getElementById('rawMinHelper');
+  var stepReadout     = document.getElementById('stepReadout');
+
+  // Mode 2
+  var fromHourInput   = document.getElementById('fromHourInput');
+  var fromMinInput    = document.getElementById('fromMinInput');
+  var toHourInput     = document.getElementById('toHourInput');
+  var toMinInput      = document.getElementById('toMinInput');
+  var fromAmBtn       = document.getElementById('fromAmBtn');
+  var fromPmBtn       = document.getElementById('fromPmBtn');
+  var fromAmInline    = document.getElementById('fromAmInline');
+  var fromPmInline    = document.getElementById('fromPmInline');
+  var toAmBtn         = document.getElementById('toAmBtn');
+  var toPmBtn         = document.getElementById('toPmBtn');
+  var toAmInline      = document.getElementById('toAmInline');
+  var toPmInline      = document.getElementById('toPmInline');
+  var betweenResult   = document.getElementById('betweenResult');
+  var betweenNote     = document.getElementById('betweenNote');
+  var splitVal        = document.getElementById('splitVal');
+  var splitReadout    = document.getElementById('splitReadout');
+
+  // Mode 3
+  var totMinInput        = document.getElementById('totMinInput');
+  var totSecInput        = document.getElementById('totSecInput');
+  var totRepInput        = document.getElementById('totRepInput');
+  var repUnitLabel       = document.getElementById('repUnitLabel');
+  var totalsKicker       = document.getElementById('totalsKicker');
+  var totalsResult       = document.getElementById('totalsResult');
+  var totalsFinishNote   = document.getElementById('totalsFinishNote');
+  var totalsEntryPreview = document.getElementById('totalsEntryPreview');
+  var totItemsList       = document.getElementById('totItemsList');
+  var totClearBtn        = document.getElementById('totClearBtn');
+
+  // Mode 4
+  var convertKicker   = document.getElementById('convertKicker');
+  var convertResult   = document.getElementById('convertResult');
+  var convertNote     = document.getElementById('convertNote');
+  var tzLiveReadout   = document.getElementById('tzLiveReadout');
+  var azSyncBanner    = document.getElementById('azSyncBanner');
+  var tzInputLabel    = document.getElementById('tzInputLabel');
+  var tzNowBtn        = document.getElementById('tzNowBtn');
+  var tzSwapBtn       = document.getElementById('tzSwapBtn');
+  var c24HourInput    = document.getElementById('c24HourInput');
+  var c24MinInput     = document.getElementById('c24MinInput');
+  var decHoursInput   = document.getElementById('decHoursInput');
+  var rawMinsInput    = document.getElementById('rawMinsInput');
+  var decHoursModeBtn = document.getElementById('decHoursModeBtn');
+  var rawMinsModeBtn  = document.getElementById('rawMinsModeBtn');
+  var decHoursWrap    = document.getElementById('decHoursWrap');
+  var rawMinsWrap     = document.getElementById('rawMinsWrap');
+  var tzHourInput     = document.getElementById('tzHourInput');
+  var tzMinInput      = document.getElementById('tzMinInput');
+  var tzAmBtn         = document.getElementById('tzAmBtn');
+  var tzPmBtn         = document.getElementById('tzPmBtn');
+  var tzAmInline      = document.getElementById('tzAmInline');
+  var tzPmInline      = document.getElementById('tzPmInline');
+  var zoneGrid        = document.getElementById('zoneGrid');
+
+  // Sheets
+  var infoSheet       = document.getElementById('infoSheet');
+  var settingsSheet   = document.getElementById('settingsSheet');
+
+  // ---- Helpers ----
+  function clamp(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+  function toInt(v, fallback){
+    var n = parseInt(v, 10);
+    return isNaN(n) ? fallback : n;
+  }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function to24(h12, pm){ return (h12 % 12) + (pm ? 12 : 0); }
+  function from24(h24){
+    var h12 = h24 % 12;
+    return { h12: h12 === 0 ? 12 : h12, pm: h24 >= 12 };
+  }
+
+  function formatDuration(totalSeconds){
+    var s = Math.max(0, Math.round(totalSeconds));
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+    var parts = [];
+    if (h > 0) parts.push(h + ' hr');
+    if (m > 0 || (h === 0 && sec === 0)) parts.push(m + ' min');
+    if (sec > 0) parts.push(sec + ' sec');
+    return parts.join(' ');
+  }
+
+  function getInputStr(el){
+    if (el.dataset.untouched === '1' && el.value === '' && el.dataset.prev !== undefined) {
+      return el.dataset.prev;
+    }
+    return el.value;
+  }
+
+  function describeNoonMidnight(h24, m){
+    if (h24 === 0)  return m === 0 ? 'midnight' : 'after midnight';
+    if (h24 === 12) return m === 0 ? 'noon'     : 'after noon';
+    return '';
+  }
+
+  function updateMeridiemLabels(hInput, mInput, amEl, pmEl){
+    var h = clamp(toInt(getInputStr(hInput), 12), 1, 12);
+    var m = clamp(toInt(getInputStr(mInput), 0), 0, 59);
+    if (h === 12) {
+      amEl.textContent = m === 0 ? 'AM · midnight' : 'AM · after midnight';
+      pmEl.textContent = m === 0 ? 'PM · noon'     : 'PM · after noon';
+    } else {
+      amEl.textContent = 'AM';
+      pmEl.textContent = 'PM';
+    }
+  }
+
+  function describeDay(offset){
+    if (offset === 0)  return { text: 'same day', flag: false };
+    if (offset === 1)  return { text: 'next day', flag: true };
+    if (offset === -1) return { text: 'previous day', flag: true };
+    if (offset > 1)    return { text: offset + ' days later', flag: true };
+    return { text: (-offset) + ' days earlier', flag: true };
+  }
+
+  var toastTimer = null;
+  function showToast(msg){
+    copyToast.textContent = msg;
+    copyToast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ copyToast.classList.remove('show'); }, 1350);
+  }
+
+  function copyText(text){
+    if (!text) return;
+    var copied = false;
+    try {
+      if (window.ThenNative && typeof window.ThenNative.copyText === 'function') {
+        copied = !!window.ThenNative.copyText(text);
+      }
+    } catch (e) {}
+    if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function(){});
+      copied = true;
+    }
+    showToast('Copied "' + text + '"');
+  }
+
+  // ---- Native Gboard / IME open-close bridge ----
+  window.__setKeyboardOpen = function(isOpen){
+    document.body.classList.toggle('kb-open', !!isOpen);
+  };
+
+  // ---- Persistence (localStorage) ----
+  function saveState(){
+    try {
+      var payload = {
+        activeMode: state.activeMode,
+        stepH: state.stepH,
+        stepM: state.stepM,
+        // Mode 1
+        hour: getInputStr(hourInput),
+        minute: getInputStr(minuteInput),
+        isPM: state.isPM,
+        mode: state.mode,
+        addHours: getInputStr(addHoursInput),
+        addMinutes: getInputStr(addMinutesInput),
+        trackingNow: state.trackingNow,
+        steps: state.steps,
+        // Mode 2
+        fromHour: getInputStr(fromHourInput),
+        fromMin: getInputStr(fromMinInput),
+        fromPM: state.fromPM,
+        toHour: getInputStr(toHourInput),
+        toMin: getInputStr(toMinInput),
+        toPM: state.toPM,
+        split: state.split,
+        // Mode 3
+        totMin: getInputStr(totMinInput),
+        totSec: getInputStr(totSecInput),
+        totRep: getInputStr(totRepInput),
+        totItems: state.totItems,
+        // Mode 4
+        convertSub: state.convertSub,
+        c24Hour: getInputStr(c24HourInput),
+        c24Min: getInputStr(c24MinInput),
+        decMode: state.decMode,
+        decHours: getInputStr(decHoursInput),
+        rawMins: getInputStr(rawMinsInput),
+        tzHour: getInputStr(tzHourInput),
+        tzMin: getInputStr(tzMinInput),
+        tzPM: state.tzPM,
+        tzZone: state.tzZone,
+        tzDir: state.tzDir,
+        tzDirV2: true,
+        tzTrackingNow: state.tzTrackingNow
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return false;
+
+      if (MODE_META[p.activeMode]) state.activeMode = p.activeMode;
+      if ([1, 2, 3, 6].indexOf(p.stepH) >= 0) state.stepH = p.stepH;
+      if ([1, 5, 10, 15].indexOf(p.stepM) >= 0) state.stepM = p.stepM;
+
+      if (p.hour !== undefined) hourInput.value = p.hour;
+      if (p.minute !== undefined) minuteInput.value = p.minute;
+      if (typeof p.isPM === 'boolean') state.isPM = p.isPM;
+      if (p.mode === 'add' || p.mode === 'sub') state.mode = p.mode;
+      if (p.addHours !== undefined) addHoursInput.value = p.addHours;
+      if (p.addMinutes !== undefined) addMinutesInput.value = p.addMinutes;
+      if (typeof p.trackingNow === 'boolean') state.trackingNow = p.trackingNow;
+      if (Array.isArray(p.steps)) state.steps = p.steps.slice(0, 20);
+
+      if (p.fromHour !== undefined) fromHourInput.value = p.fromHour;
+      if (p.fromMin !== undefined) fromMinInput.value = p.fromMin;
+      if (typeof p.fromPM === 'boolean') state.fromPM = p.fromPM;
+      if (p.toHour !== undefined) toHourInput.value = p.toHour;
+      if (p.toMin !== undefined) toMinInput.value = p.toMin;
+      if (typeof p.toPM === 'boolean') state.toPM = p.toPM;
+      if (typeof p.split === 'number') state.split = clamp(Math.round(p.split), 1, 24);
+
+      if (p.totMin !== undefined) totMinInput.value = p.totMin;
+      if (p.totSec !== undefined) totSecInput.value = p.totSec;
+      if (p.totRep !== undefined) totRepInput.value = p.totRep;
+      if (Array.isArray(p.totItems)) state.totItems = p.totItems.slice(0, 50);
+
+      if (['24h', 'dec', 'tz'].indexOf(p.convertSub) >= 0) state.convertSub = p.convertSub;
+      if (p.c24Hour !== undefined) c24HourInput.value = p.c24Hour;
+      if (p.c24Min !== undefined) c24MinInput.value = p.c24Min;
+      if (p.decMode === 'dec' || p.decMode === 'min') state.decMode = p.decMode;
+      if (p.decHours !== undefined) decHoursInput.value = p.decHours;
+      if (p.rawMins !== undefined) rawMinsInput.value = p.rawMins;
+      if (p.tzHour !== undefined) tzHourInput.value = p.tzHour;
+      if (p.tzMin !== undefined) tzMinInput.value = p.tzMin;
+      if (typeof p.tzPM === 'boolean') state.tzPM = p.tzPM;
+      if (typeof p.tzZone === 'string') state.tzZone = p.tzZone;
+      if (p.tzDirV2 && (p.tzDir === 'toLocal' || p.tzDir === 'fromLocal')) state.tzDir = p.tzDir;
+      if (p.tzDirV2 && typeof p.tzTrackingNow === 'boolean') state.tzTrackingNow = p.tzTrackingNow;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ---- Mode switching ----
+  function switchMode(id){
+    if (!MODE_META[id]) return;
+    state.activeMode = id;
+    var meta = MODE_META[id];
+    headerEyebrow.textContent = meta.eyebrow;
+    headerQuestion.textContent = meta.question;
+
+    ['then', 'between', 'totals', 'convert'].forEach(function(m){
+      document.getElementById('pane-' + m).classList.toggle('hidden', m !== id);
+      document.getElementById('nav-' + m).classList.toggle('active', m === id);
+    });
+    if (id === 'totals') recalcTotals();
+    if (id === 'convert') recalcConvert();
+    saveState();
+  }
+
+  // ---- Clock stepping helper (12-hour with automatic AM/PM rollover) ----
+  function stepClock(hInput, mInput, isPM, setPM, target, dir){
+    var curH = clamp(toInt(getInputStr(hInput), 12), 1, 12);
+    var curM = clamp(toInt(getInputStr(mInput), 0), 0, 59);
+    var curTotal = to24(curH, isPM) * 60 + curM;
+    var step = (target === 'h') ? (dir * state.stepH * 60) : (dir * state.stepM);
+    var nextTotal = ((curTotal + step) % 1440 + 1440) % 1440;
+    var next = from24(Math.floor(nextTotal / 60));
+    hInput.value = next.h12;
+    hInput.dataset.untouched = '0';
+    mInput.value = pad2(nextTotal % 60);
+    mInput.dataset.untouched = '0';
+    setPM(next.pm);
+  }
+
+  // ==================== MODE 1: THEN ====================
+  function applyMeridiem(pm){
+    state.isPM = pm;
+    amBtn.classList.toggle('active', !pm);
+    pmBtn.classList.toggle('active', pm);
+    amBtnInline.classList.toggle('active', !pm);
+    pmBtnInline.classList.toggle('active', pm);
+  }
+
+  function clearClockTimer(){
+    if (clockTimer !== null) {
+      clearTimeout(clockTimer);
+      clockTimer = null;
+    }
+  }
+
+  function scheduleClockTick(){
+    clearClockTimer();
+    if ((!state.trackingNow && !state.tzTrackingNow) || document.hidden) return;
+    var now = new Date();
+    var ms = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 50;
+    clockTimer = setTimeout(function(){
+      clockTimer = null;
+      if (!document.hidden) {
+        if (state.trackingNow) useCurrentTime();
+        if (state.tzTrackingNow) useCurrentTzTime();
+        else if (state.activeMode === 'convert' && state.convertSub === 'tz') recalcConvert();
+        recalcTotals();
+      }
+    }, Math.max(250, ms));
+  }
+
+  function setTracking(on){
+    state.trackingNow = on;
+    nowBtn.classList.toggle('ghost', on);
+    nowBtn.textContent = on ? 'Tracking now' : 'Use current time';
+    if (on || state.tzTrackingNow) scheduleClockTick();
+    else clearClockTimer();
+  }
+
+  function setTzTracking(on){
+    state.tzTrackingNow = on;
+    tzNowBtn.classList.toggle('ghost', on);
+    tzNowBtn.textContent = on ? 'Tracking now' : 'Use current time';
+    if (on || state.trackingNow) scheduleClockTick();
+    else clearClockTimer();
+  }
+
+  function useCurrentTzTime(){
+    var now = new Date();
+    var targetTotal;
+    if (state.tzDir === 'fromLocal') {
+      targetTotal = now.getHours() * 60 + now.getMinutes();
+    } else {
+      var zObj = ZONES.filter(function(z){ return z.id === state.tzZone; })[0] || ZONES[0];
+      var srcOff = getZoneOffsetMinutes(now, zObj.id);
+      var localOff = -now.getTimezoneOffset();
+      targetTotal = ((now.getHours() * 60 + now.getMinutes() + (srcOff - localOff)) % 1440 + 1440) % 1440;
+    }
+    var r = from24(Math.floor(targetTotal / 60));
+    tzHourInput.value = r.h12;
+    tzHourInput.dataset.untouched = '0';
+    tzMinInput.value = pad2(targetTotal % 60);
+    tzMinInput.dataset.untouched = '0';
+    applyTzPM(r.pm);
+    setTzTracking(true);
+    recalcConvert();
+  }
+
+  function useCurrentTime(){
+    var now = new Date();
+    var r = from24(now.getHours());
+    hourInput.value = r.h12;
+    minuteInput.value = pad2(now.getMinutes());
+    applyMeridiem(r.pm);
+    setTracking(true);
+    recalcThen();
+  }
+
+  function startMinutes(){
+    var h = clamp(toInt(getInputStr(hourInput), 12), 1, 12);
+    var m = clamp(toInt(getInputStr(minuteInput), 0), 0, 59);
+    return to24(h, state.isPM) * 60 + m;
+  }
+
+  function renderSteps(){
+    if (!state.steps.length) {
+      stepLog.classList.add('hidden');
+      stepLogItems.innerHTML = '';
+      return;
+    }
+    stepLog.classList.remove('hidden');
+    stepLogItems.innerHTML = state.steps.map(function(txt, i){
+      return '<div class="step-log-item"><span class="idx">' + (i + 1) + '.</span>' + txt + '</div>';
+    }).join('');
+    stepLog.scrollTop = stepLog.scrollHeight;
+  }
+
+  function recalcThen(){
+    updateMeridiemLabels(hourInput, minuteInput, amBtn, pmBtn);
+    var addH = Math.max(0, toInt(getInputStr(addHoursInput), 0));
+    var addM = Math.max(0, toInt(getInputStr(addMinutesInput), 0));
+    var delta = (addH * 60 + addM) * (state.mode === 'sub' ? -1 : 1);
+    var total = startMinutes() + delta;
+
+    var DAY = 1440;
+    var normalized = ((total % DAY) + DAY) % DAY;
+    var dayOffset  = Math.floor(total / DAY);
+
+    var h24 = Math.floor(normalized / 60);
+    var r = from24(h24);
+    var m = normalized % 60;
+    var ampm = r.pm ? 'PM' : 'AM';
+
+    resultTime.classList.toggle('sub-tint', state.mode === 'sub');
+    resultTime.innerHTML = r.h12 + ':' + pad2(m) + '<span class="ampm">' + ampm + '</span>';
+
+    var note = describeDay(dayOffset);
+    var nmHint = describeNoonMidnight(h24, m);
+    resultNote.textContent = nmHint ? (nmHint + ' · ' + note.text) : note.text;
+    resultNote.classList.toggle('flag', note.flag || !!nmHint);
+
+    lastCopyText.then = r.h12 + ':' + pad2(m) + ' ' + ampm + (dayOffset !== 0 ? ' (' + note.text + ')' : '');
+
+    var hasDur = addH > 0 || addM > 0;
+    nextStepBtn.disabled = !hasDur;
+    resetDurBtn.classList.toggle('subtle', hasDur);
+    resetDurBtn.classList.toggle('ghost', !hasDur);
+
+    if (addM >= 60) {
+      rawMinHelper.textContent = '= ' + Math.floor(addM / 60) + 'h ' + (addM % 60) + 'm';
+    } else {
+      rawMinHelper.textContent = '';
+    }
+
+    renderSteps();
+    saveState();
+  }
+
+  // ==================== MODE 2: BETWEEN ====================
+  function applyFromPM(pm){
+    state.fromPM = pm;
+    fromAmBtn.classList.toggle('active', !pm);
+    fromPmBtn.classList.toggle('active', pm);
+    fromAmInline.classList.toggle('active', !pm);
+    fromPmInline.classList.toggle('active', pm);
+  }
+  function applyToPM(pm){
+    state.toPM = pm;
+    toAmBtn.classList.toggle('active', !pm);
+    toPmBtn.classList.toggle('active', pm);
+    toAmInline.classList.toggle('active', !pm);
+    toPmInline.classList.toggle('active', pm);
+  }
+
+  function recalcBetween(){
+    updateMeridiemLabels(fromHourInput, fromMinInput, fromAmBtn, fromPmBtn);
+    updateMeridiemLabels(toHourInput, toMinInput, toAmBtn, toPmBtn);
+    var fh = clamp(toInt(getInputStr(fromHourInput), 12), 1, 12);
+    var fm = clamp(toInt(getInputStr(fromMinInput), 0), 0, 59);
+    var th = clamp(toInt(getInputStr(toHourInput), 12), 1, 12);
+    var tm = clamp(toInt(getInputStr(toMinInput), 0), 0, 59);
+
+    var fTot = to24(fh, state.fromPM) * 60 + fm;
+    var tTot = to24(th, state.toPM) * 60 + tm;
+    var diff = tTot - fTot;
+    var overnight = false;
+    if (diff < 0) {
+      diff += 1440;
+      overnight = true;
+    }
+
+    var dh = Math.floor(diff / 60);
+    var dm = diff % 60;
+    betweenResult.innerHTML = dh + '<span class="unit-sm">hr</span>' + pad2(dm) + '<span class="unit-sm">min</span>';
+    betweenNote.textContent = (overnight ? 'next day (overnight)' : 'same day') + ' · ' + diff + ' min total';
+    betweenNote.classList.toggle('flag', overnight);
+
+    splitVal.textContent = String(state.split);
+    if (state.split > 1) {
+      var eachText = formatDuration((diff * 60) / state.split) + ' each';
+      splitReadout.textContent = '= ' + eachText;
+      splitReadout.style.display = 'block';
+    } else {
+      splitReadout.style.display = 'none';
+    }
+
+    lastCopyText.between = dh + ' hr ' + dm + ' min';
+    saveState();
+  }
+
+  // ==================== MODE 3: TOTALS ====================
+  function renderTotItems(){
+    totClearBtn.style.display = state.totItems.length ? 'inline-block' : 'none';
+    if (!state.totItems.length) {
+      totItemsList.innerHTML = '<div class="empty-hint">Tap <strong>+ Add to list</strong> to sum multiple clips or steps—or raise <strong>Repeat</strong> above 1 to multiply one interval.</div>';
+      return;
+    }
+    totItemsList.innerHTML = state.totItems.map(function(it, idx){
+      var sec = (it.min * 60 + it.sec) * it.rep;
+      var left = it.min + 'm ' + pad2(it.sec) + 's' + (it.rep > 1 ? ' <span style="color:var(--slate);">(' + it.rep + '&times;)</span>' : '');
+      return '<div class="item-row">' +
+        '<span>' + left + '</span>' +
+        '<span class="item-right"><span>' + formatDuration(sec) + '</span>' +
+        '<button type="button" class="item-del" data-totdel="' + idx + '" aria-label="Remove item">&times;</button></span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function recalcTotals(){
+    var m = Math.max(0, toInt(getInputStr(totMinInput), 0));
+    var s = Math.max(0, toInt(getInputStr(totSecInput), 0));
+    var rep = Math.max(1, toInt(getInputStr(totRepInput), 1));
+    repUnitLabel.textContent = rep === 1 ? 'time' : 'times';
+
+    var entrySec = (m * 60 + s) * rep;
+    totalsEntryPreview.textContent = rep > 1
+      ? (m + 'm ' + pad2(s % 60) + 's × ' + rep + ' = ' + formatDuration(entrySec))
+      : formatDuration(entrySec);
+
+    var listSec = 0;
+    for (var i = 0; i < state.totItems.length; i++) {
+      listSec += (state.totItems[i].min * 60 + state.totItems[i].sec) * state.totItems[i].rep;
+    }
+
+    var grandSec = state.totItems.length ? listSec : entrySec;
+    var totalStr = formatDuration(grandSec);
+
+    totalsKicker.textContent = state.totItems.length
+      ? ('Combined total (' + state.totItems.length + ' ' + (state.totItems.length === 1 ? 'item' : 'items') + ') · Tap to copy')
+      : 'Total duration · Tap to copy';
+    totalsResult.textContent = totalStr;
+    lastCopyText.totals = totalStr;
+
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var endTotal = nowMin + Math.round(grandSec / 60);
+    var endNorm = ((endTotal % 1440) + 1440) % 1440;
+    var endDay = Math.floor(endTotal / 1440);
+    var endH24 = Math.floor(endNorm / 60);
+    var endM = endNorm % 60;
+    var end12 = from24(endH24);
+    var now12 = from24(now.getHours());
+    var endTags = [];
+    var endNm = describeNoonMidnight(endH24, endM);
+    if (endNm) endTags.push(endNm);
+    if (endDay > 0) endTags.push(describeDay(endDay).text);
+    var daySuffix = endTags.length ? ' (' + endTags.join(', ') + ')' : '';
+    totalsFinishNote.textContent = 'From now (' + now12.h12 + ':' + pad2(now.getMinutes()) + ' ' + (now12.pm ? 'PM' : 'AM') +
+      ') → finishes ' + end12.h12 + ':' + pad2(endM) + ' ' + (end12.pm ? 'PM' : 'AM') + daySuffix;
+
+    renderTotItems();
+    saveState();
+  }
+
+  // ==================== MODE 4: CONVERT ====================
+  function applyTzPM(pm){
+    state.tzPM = pm;
+    tzAmBtn.classList.toggle('active', !pm);
+    tzPmBtn.classList.toggle('active', pm);
+    tzAmInline.classList.toggle('active', !pm);
+    tzPmInline.classList.toggle('active', pm);
+  }
+
+  function getZoneOffsetMinutes(date, timeZone){
+    try {
+      var dtf = new Intl.DateTimeFormat('en-US', {
+        timeZone: timeZone,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false
+      });
+      var parts = dtf.formatToParts(date);
+      var map = {};
+      for (var i = 0; i < parts.length; i++) map[parts[i].type] = parts[i].value;
+      var h = parseInt(map.hour, 10);
+      if (h === 24) h = 0;
+      var asUtc = Date.UTC(
+        parseInt(map.year, 10),
+        parseInt(map.month, 10) - 1,
+        parseInt(map.day, 10),
+        h,
+        parseInt(map.minute, 10),
+        parseInt(map.second, 10)
+      );
+      return Math.round((asUtc - date.getTime()) / 60000);
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function getLocalTimeZoneId(){
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }
+    catch (e) { return ''; }
+  }
+
+  function isArizonaLocal(){
+    return getLocalTimeZoneId() === 'America/Phoenix';
+  }
+
+  function getLocalZoneLabel(){
+    if (isArizonaLocal()) return 'Arizona Time';
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(new Date());
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === 'timeZoneName') return parts[i].value;
+      }
+    } catch (e) {}
+    return 'Local Time';
+  }
+
+  function formatOffsetBadge(diffMin){
+    if (diffMin === 0) return 'same';
+    var sign = diffMin > 0 ? '+' : '−';
+    var absMin = Math.abs(diffMin);
+    if (absMin % 60 === 0) return sign + (absMin / 60) + 'h';
+    var hrs = Math.round((absMin / 60) * 10) / 10;
+    return sign + hrs + 'h';
+  }
+
+  function updateArizonaBanner(now){
+    if (state.convertSub !== 'tz' || !isArizonaLocal()) {
+      azSyncBanner.classList.add('hidden');
+      return;
+    }
+    var azOff  = getZoneOffsetMinutes(now, 'America/Phoenix');
+    var mtnOff = getZoneOffsetMinutes(now, 'America/Denver');
+    var pacOff = getZoneOffsetMinutes(now, 'America/Los_Angeles');
+    var syncName = (azOff === pacOff) ? 'Pacific Time (summer)' : (azOff === mtnOff ? 'Mountain Time (winter)' : 'Standard Time');
+    azSyncBanner.innerHTML = '<strong>Arizona Time</strong> · Currently synced with <strong>' + syncName + '</strong>';
+    azSyncBanner.classList.remove('hidden');
+  }
+
+  function getVisibleZones(){
+    var localId = getLocalTimeZoneId();
+    var list = ZONES.filter(function(z){ return z.id !== localId; });
+    return list.length ? list : ZONES;
+  }
+
+  function ensureValidSelectedZone(){
+    var visible = getVisibleZones();
+    var found = visible.some(function(z){ return z.id === state.tzZone; });
+    if (!found) {
+      state.tzZone = visible[0].id;
+    }
+  }
+
+  function renderZones(){
+    ensureValidSelectedZone();
+    var now = new Date();
+    var localOff = -now.getTimezoneOffset();
+    var visible = getVisibleZones();
+    zoneGrid.innerHTML = visible.map(function(z){
+      var zOff = getZoneOffsetMinutes(now, z.id);
+      var badge = formatOffsetBadge(zOff - localOff);
+      return '<button type="button" class="zone-chip' + (z.id === state.tzZone ? ' active' : '') +
+        '" data-tzid="' + z.id + '">' + z.label + '<span class="z-off">' + badge + '</span></button>';
+    }).join('');
+  }
+
+  function switchConvertSub(sub){
+    state.convertSub = sub;
+    ['24h', 'dec', 'tz'].forEach(function(id){
+      document.getElementById('csub-' + id).classList.toggle('hidden', id !== sub);
+      var tabId = id === '24h' ? 'subTab24h' : (id === 'dec' ? 'subTabDec' : 'subTabTz');
+      document.getElementById(tabId).classList.toggle('active', id === sub);
+    });
+    if (sub === 'tz') renderZones();
+    recalcConvert();
+  }
+
+  function recalcConvert(){
+    updateMeridiemLabels(tzHourInput, tzMinInput, tzAmBtn, tzPmBtn);
+    convertResult.classList.remove('medium');
+    convertNote.classList.remove('flag');
+
+    if (state.convertSub === '24h') {
+      tzLiveReadout.classList.add('hidden');
+      azSyncBanner.classList.add('hidden');
+      var h24 = clamp(toInt(getInputStr(c24HourInput), 0), 0, 23);
+      var m24 = clamp(toInt(getInputStr(c24MinInput), 0), 0, 59);
+      var r = from24(h24);
+      var ampm = r.pm ? 'PM' : 'AM';
+      var nm24 = describeNoonMidnight(h24, m24);
+      convertKicker.textContent = '12-Hour time · Tap to copy';
+      convertResult.innerHTML = r.h12 + ':' + pad2(m24) + '<span class="ampm">' + ampm + '</span>';
+      convertNote.textContent = (nm24 ? (nm24 + ' · ') : '') + 'from ' + pad2(h24) + ':' + pad2(m24) + ' (24-hour clock)';
+      convertNote.classList.toggle('flag', !!nm24);
+      lastCopyText.convert = r.h12 + ':' + pad2(m24) + ' ' + ampm;
+    } else if (state.convertSub === 'dec') {
+      tzLiveReadout.classList.add('hidden');
+      azSyncBanner.classList.add('hidden');
+      convertResult.classList.add('medium');
+      convertKicker.textContent = 'Hours & minutes · Tap to copy';
+      var totalSec = 0;
+      if (state.decMode === 'dec') {
+        var hrs = parseFloat(getInputStr(decHoursInput));
+        if (isNaN(hrs) || hrs < 0) hrs = 0;
+        totalSec = Math.round(hrs * 3600);
+        convertNote.textContent = hrs + ' decimal hours';
+      } else {
+        var mins = Math.max(0, toInt(getInputStr(rawMinsInput), 0));
+        totalSec = mins * 60;
+        convertNote.textContent = mins + ' raw minutes';
+      }
+      var dur = formatDuration(totalSec);
+      convertResult.textContent = dur;
+      lastCopyText.convert = dur;
+    } else {
+      var th = clamp(toInt(getInputStr(tzHourInput), 12), 1, 12);
+      var tm = clamp(toInt(getInputStr(tzMinInput), 0), 0, 59);
+      ensureValidSelectedZone();
+      var now = new Date();
+      var localName = getLocalZoneLabel();
+      var zObj = getVisibleZones().filter(function(z){ return z.id === state.tzZone; })[0] || getVisibleZones()[0];
+      var srcOff = getZoneOffsetMinutes(now, zObj.id);
+      var localOff = -now.getTimezoneOffset();
+      var theirMinusLocal = srcOff - localOff;
+
+      var inputTotal = to24(th, state.tzPM) * 60 + tm;
+      var outTotal = (state.tzDir === 'fromLocal')
+        ? (inputTotal + theirMinusLocal)
+        : (inputTotal - theirMinusLocal);
+
+      var norm = ((outTotal % 1440) + 1440) % 1440;
+      var dayOff = Math.floor(outTotal / 1440);
+      var outH24 = Math.floor(norm / 60);
+      var outM = norm % 60;
+      var out12 = from24(outH24);
+      var ampmTz = out12.pm ? 'PM' : 'AM';
+      var dayNote = describeDay(dayOff);
+      var nmTz = describeNoonMidnight(outH24, outM);
+
+      if (state.tzDir === 'fromLocal') {
+        tzInputLabel.textContent = localName;
+        convertKicker.textContent = zObj.label + ' · Offline';
+        convertNote.textContent = (nmTz ? (nmTz + ' · ') : '') + dayNote.text + ' · from ' + localName;
+      } else {
+        tzInputLabel.textContent = zObj.label;
+        convertKicker.textContent = localName + ' · Offline';
+        convertNote.textContent = (nmTz ? (nmTz + ' · ') : '') + dayNote.text + ' · from ' + zObj.label;
+      }
+
+      convertResult.innerHTML = out12.h12 + ':' + pad2(outM) + '<span class="ampm">' + ampmTz + '</span>';
+      convertNote.classList.toggle('flag', dayNote.flag || !!nmTz);
+      lastCopyText.convert = out12.h12 + ':' + pad2(outM) + ' ' + ampmTz + (dayOff !== 0 ? ' (' + dayNote.text + ')' : '');
+
+      // Live "Right now in [Zone]" readout
+      var nowLocalTotal = now.getHours() * 60 + now.getMinutes();
+      var nowInZoneTotal = nowLocalTotal + theirMinusLocal;
+      var nowInZoneNorm = ((nowInZoneTotal % 1440) + 1440) % 1440;
+      var nowInZoneDay = Math.floor(nowInZoneTotal / 1440);
+      var nzH24 = Math.floor(nowInZoneNorm / 60);
+      var nzM = nowInZoneNorm % 60;
+      var nz12 = from24(nzH24);
+      var nzTags = [];
+      var nzNm = describeNoonMidnight(nzH24, nzM);
+      if (nzNm) nzTags.push(nzNm);
+      if (nowInZoneDay !== 0) nzTags.push(describeDay(nowInZoneDay).text);
+      tzLiveReadout.textContent = 'Right now in ' + zObj.label + ': ' + nz12.h12 + ':' + pad2(nzM) + ' ' +
+        (nz12.pm ? 'PM' : 'AM') + (nzTags.length ? ' (' + nzTags.join(', ') + ')' : '');
+      tzLiveReadout.classList.remove('hidden');
+
+      updateArizonaBanner(now);
+    }
+    saveState();
+  }
+
+  // ==================== SETTINGS UI ====================
+  function syncSettingsUI(){
+    stepReadout.textContent = (state.stepH === 1 && state.stepM === 1) ? '' : ('±' + state.stepH + 'h / ±' + state.stepM + 'm');
+    document.querySelectorAll('#minStepPills button').forEach(function(b){
+      b.classList.toggle('active', parseInt(b.getAttribute('data-stepm'), 10) === state.stepM);
+    });
+    document.querySelectorAll('#hrStepPills button').forEach(function(b){
+      b.classList.toggle('active', parseInt(b.getAttribute('data-steph'), 10) === state.stepH);
+    });
+  }
+
+  // ==================== EVENT WIRING ====================
+  // Bottom 4-word navigation
+  document.querySelectorAll('.bottom-nav-inner button').forEach(function(b){
+    b.addEventListener('click', function(){ switchMode(b.getAttribute('data-mode')); });
+  });
+
+  // Info sheet
+  document.getElementById('infoBtn').addEventListener('click', function(){
+    var meta = MODE_META[state.activeMode];
+    document.getElementById('infoEyebrow').textContent = meta.eyebrow + ' guide';
+    document.getElementById('infoTitle').textContent = meta.help.title;
+    document.getElementById('infoSummary').textContent = meta.help.summary;
+    document.getElementById('infoExamples').innerHTML = meta.help.examples.map(function(ex){
+      return '<li>' + ex + '</li>';
+    }).join('');
+    document.getElementById('infoTips').textContent = meta.help.tips;
+    infoSheet.classList.remove('hidden');
+  });
+  document.getElementById('closeInfoBtn').addEventListener('click', function(){ infoSheet.classList.add('hidden'); });
+  infoSheet.addEventListener('click', function(e){ if (e.target === infoSheet) infoSheet.classList.add('hidden'); });
+
+  // Settings sheet
+  document.getElementById('settingsBtn').addEventListener('click', function(){
+    syncSettingsUI();
+    settingsSheet.classList.remove('hidden');
+  });
+  document.getElementById('closeSettingsBtn').addEventListener('click', function(){ settingsSheet.classList.add('hidden'); });
+  settingsSheet.addEventListener('click', function(e){ if (e.target === settingsSheet) settingsSheet.classList.add('hidden'); });
+  document.querySelectorAll('#minStepPills button').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.stepM = parseInt(b.getAttribute('data-stepm'), 10);
+      syncSettingsUI();
+      saveState();
+    });
+  });
+  document.querySelectorAll('#hrStepPills button').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.stepH = parseInt(b.getAttribute('data-steph'), 10);
+      syncSettingsUI();
+      saveState();
+    });
+  });
+
+  // Tap-to-copy on all Result cards
+  document.getElementById('thenResultCard').addEventListener('click', function(e){
+    if (e.target.closest('button')) return;
+    copyText(lastCopyText.then);
+  });
+  document.getElementById('betweenResultCard').addEventListener('click', function(e){
+    if (e.target.closest('button')) return;
+    copyText(lastCopyText.between);
+  });
+  document.getElementById('totalsResultCard').addEventListener('click', function(e){
+    if (e.target.closest('button')) return;
+    copyText(lastCopyText.totals);
+  });
+  document.getElementById('convertResultCard').addEventListener('click', function(e){
+    if (e.target.closest('button')) return;
+    copyText(lastCopyText.convert);
+  });
+
+  // Mode 1 controls
+  document.querySelectorAll('[data-adjust]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = btn.getAttribute('data-adjust');
+      var delta = parseInt(btn.getAttribute('data-delta'), 10);
+      if (target === 'hour') {
+        stepClock(hourInput, minuteInput, state.isPM, applyMeridiem, 'h', delta);
+        setTracking(false);
+      } else if (target === 'minute') {
+        stepClock(hourInput, minuteInput, state.isPM, applyMeridiem, 'm', delta);
+        setTracking(false);
+      } else if (target === 'addHours') {
+        addHoursInput.value = Math.max(0, toInt(getInputStr(addHoursInput), 0) + delta * state.stepH);
+        addHoursInput.dataset.untouched = '0';
+      } else if (target === 'addMinutes') {
+        addMinutesInput.value = Math.max(0, toInt(getInputStr(addMinutesInput), 0) + delta * state.stepM);
+        addMinutesInput.dataset.untouched = '0';
+      }
+      recalcThen();
+    });
+  });
+
+  nextStepBtn.addEventListener('click', function(){
+    var addH = Math.max(0, toInt(getInputStr(addHoursInput), 0));
+    var addM = Math.max(0, toInt(getInputStr(addMinutesInput), 0));
+    if (addH === 0 && addM === 0) return;
+
+    var curH = clamp(toInt(getInputStr(hourInput), 12), 1, 12);
+    var curM = clamp(toInt(getInputStr(minuteInput), 0), 0, 59);
+    var startLabel = curH + ':' + pad2(curM) + ' ' + (state.isPM ? 'PM' : 'AM');
+
+    var delta = (addH * 60 + addM) * (state.mode === 'sub' ? -1 : 1);
+    var total = to24(curH, state.isPM) * 60 + curM + delta;
+    var norm = ((total % 1440) + 1440) % 1440;
+    var r = from24(Math.floor(norm / 60));
+    var rm = norm % 60;
+    var endLabel = r.h12 + ':' + pad2(rm) + ' ' + (r.pm ? 'PM' : 'AM');
+
+    var durParts = [];
+    if (addH > 0) durParts.push(addH + 'h');
+    if (addM > 0) durParts.push(addM + 'm');
+    var sign = state.mode === 'sub' ? '−' : '+';
+    state.steps.push(startLabel + ' ' + sign + ' ' + durParts.join(' ') + ' → ' + endLabel);
+
+    hourInput.value = r.h12;
+    minuteInput.value = pad2(rm);
+    applyMeridiem(r.pm);
+    addHoursInput.value = 0;
+    addMinutesInput.value = 0;
+    setTracking(false);
+    recalcThen();
+  });
+
+  clearStepsBtn.addEventListener('click', function(){
+    state.steps = [];
+    recalcThen();
+  });
+
+  resetDurBtn.addEventListener('click', function(){
+    addHoursInput.value = 0;
+    addMinutesInput.value = 0;
+    recalcThen();
+  });
+
+  function wireNumericInput(el, opts){
+    // Avoid el.select(): selecting text on focus triggers Android's floating Cut/Copy/Paste menu.
+    // Instead, show the current number as a dimmed placeholder while clearing the box for clean replacement.
+    el.addEventListener('focus', function(){
+      el.dataset.prev = el.value;
+      el.dataset.untouched = '1';
+      el.placeholder = el.value;
+      el.value = '';
+    });
+    el.addEventListener('input', function(){
+      el.dataset.untouched = '0';
+      if (opts.onInput) opts.onInput();
+      opts.recalc();
+    });
+    el.addEventListener('blur', function(){
+      if (el.dataset.untouched === '1' && el.value === '' && el.dataset.prev !== undefined) {
+        el.value = el.dataset.prev;
+      }
+      el.dataset.untouched = '0';
+      el.placeholder = '';
+      if (opts.onBlur) opts.onBlur();
+      opts.recalc();
+    });
+  }
+
+  wireNumericInput(hourInput, {
+    onInput: function(){ setTracking(false); },
+    onBlur: function(){ hourInput.value = clamp(toInt(hourInput.value, 12), 1, 12); },
+    recalc: recalcThen
+  });
+  wireNumericInput(minuteInput, {
+    onInput: function(){ setTracking(false); },
+    onBlur: function(){ minuteInput.value = pad2(clamp(toInt(minuteInput.value, 0), 0, 59)); },
+    recalc: recalcThen
+  });
+  wireNumericInput(addHoursInput, {
+    onBlur: function(){ addHoursInput.value = Math.max(0, toInt(addHoursInput.value, 0)); },
+    recalc: recalcThen
+  });
+  wireNumericInput(addMinutesInput, {
+    onBlur: function(){ addMinutesInput.value = Math.max(0, toInt(addMinutesInput.value, 0)); },
+    recalc: recalcThen
+  });
+
+  amBtn.addEventListener('click', function(){ applyMeridiem(false); setTracking(false); recalcThen(); });
+  pmBtn.addEventListener('click', function(){ applyMeridiem(true);  setTracking(false); recalcThen(); });
+  amBtnInline.addEventListener('click', function(){ applyMeridiem(false); setTracking(false); recalcThen(); });
+  pmBtnInline.addEventListener('click', function(){ applyMeridiem(true);  setTracking(false); recalcThen(); });
+
+  addModeBtn.addEventListener('click', function(){
+    state.mode = 'add';
+    addModeBtn.classList.add('active'); subModeBtn.classList.remove('active');
+    recalcThen();
+  });
+  subModeBtn.addEventListener('click', function(){
+    state.mode = 'sub';
+    subModeBtn.classList.add('active'); addModeBtn.classList.remove('active');
+    recalcThen();
+  });
+  nowBtn.addEventListener('click', useCurrentTime);
+
+  // Mode 2 controls
+  document.querySelectorAll('[data-bet]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var k = btn.getAttribute('data-bet');
+      var d = parseInt(btn.getAttribute('data-delta'), 10);
+      if (k === 'fh') stepClock(fromHourInput, fromMinInput, state.fromPM, applyFromPM, 'h', d);
+      else if (k === 'fm') stepClock(fromHourInput, fromMinInput, state.fromPM, applyFromPM, 'm', d);
+      else if (k === 'th') stepClock(toHourInput, toMinInput, state.toPM, applyToPM, 'h', d);
+      else if (k === 'tm') stepClock(toHourInput, toMinInput, state.toPM, applyToPM, 'm', d);
+      recalcBetween();
+    });
+  });
+  fromAmBtn.addEventListener('click', function(){ applyFromPM(false); recalcBetween(); });
+  fromPmBtn.addEventListener('click', function(){ applyFromPM(true);  recalcBetween(); });
+  fromAmInline.addEventListener('click', function(){ applyFromPM(false); recalcBetween(); });
+  fromPmInline.addEventListener('click', function(){ applyFromPM(true);  recalcBetween(); });
+  toAmBtn.addEventListener('click', function(){ applyToPM(false); recalcBetween(); });
+  toPmBtn.addEventListener('click', function(){ applyToPM(true);  recalcBetween(); });
+  toAmInline.addEventListener('click', function(){ applyToPM(false); recalcBetween(); });
+  toPmInline.addEventListener('click', function(){ applyToPM(true);  recalcBetween(); });
+
+  document.getElementById('betweenNowBtn').addEventListener('click', function(){
+    var now = new Date();
+    var r = from24(now.getHours());
+    fromHourInput.value = r.h12;
+    fromMinInput.value = pad2(now.getMinutes());
+    applyFromPM(r.pm);
+    recalcBetween();
+  });
+  document.getElementById('splitDecBtn').addEventListener('click', function(){ state.split = Math.max(1, state.split - 1); recalcBetween(); });
+  document.getElementById('splitIncBtn').addEventListener('click', function(){ state.split = Math.min(24, state.split + 1); recalcBetween(); });
+
+  wireNumericInput(fromHourInput, { onBlur: function(){ fromHourInput.value = clamp(toInt(fromHourInput.value, 12), 1, 12); }, recalc: recalcBetween });
+  wireNumericInput(fromMinInput,  { onBlur: function(){ fromMinInput.value  = pad2(clamp(toInt(fromMinInput.value, 0), 0, 59)); }, recalc: recalcBetween });
+  wireNumericInput(toHourInput,   { onBlur: function(){ toHourInput.value   = clamp(toInt(toHourInput.value, 12), 1, 12); }, recalc: recalcBetween });
+  wireNumericInput(toMinInput,    { onBlur: function(){ toMinInput.value    = pad2(clamp(toInt(toMinInput.value, 0), 0, 59)); }, recalc: recalcBetween });
+
+  // Mode 3 controls
+  document.querySelectorAll('[data-tot]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var k = btn.getAttribute('data-tot');
+      var d = parseInt(btn.getAttribute('data-delta'), 10);
+      var m = Math.max(0, toInt(getInputStr(totMinInput), 0));
+      var s = Math.max(0, toInt(getInputStr(totSecInput), 0));
+      if (k === 'min') {
+        totMinInput.value = Math.max(0, m + d * state.stepM);
+      } else {
+        var totalSec = Math.max(0, m * 60 + s + d);
+        totMinInput.value = Math.floor(totalSec / 60);
+        totSecInput.value = pad2(totalSec % 60);
+      }
+      totMinInput.dataset.untouched = '0';
+      totSecInput.dataset.untouched = '0';
+      recalcTotals();
+    });
+  });
+  document.getElementById('repDecBtn').addEventListener('click', function(){
+    totRepInput.value = Math.max(1, toInt(getInputStr(totRepInput), 1) - 1);
+    totRepInput.dataset.untouched = '0';
+    recalcTotals();
+  });
+  document.getElementById('repIncBtn').addEventListener('click', function(){
+    totRepInput.value = Math.max(1, toInt(getInputStr(totRepInput), 1) + 1);
+    totRepInput.dataset.untouched = '0';
+    recalcTotals();
+  });
+  document.getElementById('totAddBtn').addEventListener('click', function(){
+    var m = Math.max(0, toInt(getInputStr(totMinInput), 0));
+    var s = Math.max(0, toInt(getInputStr(totSecInput), 0));
+    var rep = Math.max(1, toInt(getInputStr(totRepInput), 1));
+    if (m === 0 && s === 0) return;
+    // Normalize any seconds >= 60 cleanly when adding
+    var normMin = m + Math.floor(s / 60);
+    var normSec = s % 60;
+    state.totItems.push({ min: normMin, sec: normSec, rep: rep });
+    totMinInput.value = 0;
+    totSecInput.value = '00';
+    totRepInput.value = 1;
+    totMinInput.dataset.untouched = '0';
+    totSecInput.dataset.untouched = '0';
+    totRepInput.dataset.untouched = '0';
+    recalcTotals();
+  });
+  totClearBtn.addEventListener('click', function(){ state.totItems = []; recalcTotals(); });
+  totItemsList.addEventListener('click', function(e){
+    var del = e.target.closest('[data-totdel]');
+    if (!del) return;
+    state.totItems.splice(parseInt(del.getAttribute('data-totdel'), 10), 1);
+    recalcTotals();
+  });
+
+  wireNumericInput(totMinInput, { onBlur: function(){ totMinInput.value = Math.max(0, toInt(totMinInput.value, 0)); }, recalc: recalcTotals });
+  wireNumericInput(totSecInput, {
+    onBlur: function(){
+      var m = Math.max(0, toInt(totMinInput.value, 0));
+      var s = Math.max(0, toInt(totSecInput.value, 0));
+      totMinInput.value = m + Math.floor(s / 60);
+      totSecInput.value = pad2(s % 60);
+    },
+    recalc: recalcTotals
+  });
+  wireNumericInput(totRepInput, { onBlur: function(){ totRepInput.value = Math.max(1, toInt(totRepInput.value, 1)); }, recalc: recalcTotals });
+
+  // Mode 4 controls
+  document.querySelectorAll('[data-csub]').forEach(function(b){
+    b.addEventListener('click', function(){ switchConvertSub(b.getAttribute('data-csub')); });
+  });
+  document.querySelectorAll('[data-c24]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-c24');
+      var d = parseInt(b.getAttribute('data-delta'), 10);
+      var h = clamp(toInt(getInputStr(c24HourInput), 0), 0, 23);
+      var m = clamp(toInt(getInputStr(c24MinInput), 0), 0, 59);
+      if (k === 'h') {
+        c24HourInput.value = pad2((h + d + 24) % 24);
+      } else {
+        var nm = ((h * 60 + m + d * state.stepM) % 1440 + 1440) % 1440;
+        c24HourInput.value = pad2(Math.floor(nm / 60));
+        c24MinInput.value = pad2(nm % 60);
+      }
+      c24HourInput.dataset.untouched = '0';
+      c24MinInput.dataset.untouched = '0';
+      recalcConvert();
+    });
+  });
+
+  function setDecMode(m){
+    state.decMode = m;
+    decHoursModeBtn.classList.toggle('active', m === 'dec');
+    rawMinsModeBtn.classList.toggle('active', m === 'min');
+    decHoursWrap.classList.toggle('hidden', m !== 'dec');
+    rawMinsWrap.classList.toggle('hidden', m !== 'min');
+    recalcConvert();
+  }
+  decHoursModeBtn.addEventListener('click', function(){ setDecMode('dec'); });
+  rawMinsModeBtn.addEventListener('click', function(){ setDecMode('min'); });
+  document.getElementById('decHrDecBtn').addEventListener('click', function(){
+    var v = parseFloat(getInputStr(decHoursInput)); if (isNaN(v)) v = 0;
+    decHoursInput.value = String(Math.max(0, Math.round((v - 0.1) * 100) / 100));
+    decHoursInput.dataset.untouched = '0';
+    recalcConvert();
+  });
+  document.getElementById('decHrIncBtn').addEventListener('click', function(){
+    var v = parseFloat(getInputStr(decHoursInput)); if (isNaN(v)) v = 0;
+    decHoursInput.value = String(Math.round((v + 0.1) * 100) / 100);
+    decHoursInput.dataset.untouched = '0';
+    recalcConvert();
+  });
+  document.getElementById('rawMinDecBtn').addEventListener('click', function(){
+    rawMinsInput.value = Math.max(0, toInt(getInputStr(rawMinsInput), 0) - state.stepM);
+    rawMinsInput.dataset.untouched = '0';
+    recalcConvert();
+  });
+  document.getElementById('rawMinIncBtn').addEventListener('click', function(){
+    rawMinsInput.value = Math.max(0, toInt(getInputStr(rawMinsInput), 0) + state.stepM);
+    rawMinsInput.dataset.untouched = '0';
+    recalcConvert();
+  });
+
+  tzNowBtn.addEventListener('click', useCurrentTzTime);
+
+  tzSwapBtn.addEventListener('click', function(){
+    state.tzDir = (state.tzDir === 'fromLocal') ? 'toLocal' : 'fromLocal';
+    if (state.tzTrackingNow) {
+      useCurrentTzTime();
+    } else {
+      recalcConvert();
+    }
+  });
+
+  document.querySelectorAll('[data-tz]').forEach(function(b){
+    b.addEventListener('click', function(){
+      stepClock(tzHourInput, tzMinInput, state.tzPM, applyTzPM, b.getAttribute('data-tz'), parseInt(b.getAttribute('data-delta'), 10));
+      setTzTracking(false);
+      recalcConvert();
+    });
+  });
+  tzAmBtn.addEventListener('click', function(){ applyTzPM(false); setTzTracking(false); recalcConvert(); });
+  tzPmBtn.addEventListener('click', function(){ applyTzPM(true);  setTzTracking(false); recalcConvert(); });
+  tzAmInline.addEventListener('click', function(){ applyTzPM(false); setTzTracking(false); recalcConvert(); });
+  tzPmInline.addEventListener('click', function(){ applyTzPM(true);  setTzTracking(false); recalcConvert(); });
+  zoneGrid.addEventListener('click', function(e){
+    var chip = e.target.closest('[data-tzid]');
+    if (!chip) return;
+    state.tzZone = chip.getAttribute('data-tzid');
+    renderZones();
+    if (state.tzTrackingNow && state.tzDir === 'toLocal') {
+      useCurrentTzTime();
+    } else {
+      recalcConvert();
+    }
+  });
+
+  wireNumericInput(c24HourInput, { onBlur: function(){ c24HourInput.value = pad2(clamp(toInt(c24HourInput.value, 0), 0, 23)); }, recalc: recalcConvert });
+  wireNumericInput(c24MinInput,  { onBlur: function(){ c24MinInput.value  = pad2(clamp(toInt(c24MinInput.value, 0), 0, 59)); }, recalc: recalcConvert });
+  wireNumericInput(decHoursInput,{ onBlur: function(){ var v = parseFloat(decHoursInput.value); decHoursInput.value = isNaN(v) || v < 0 ? '0' : String(v); }, recalc: recalcConvert });
+  wireNumericInput(rawMinsInput, { onBlur: function(){ rawMinsInput.value = Math.max(0, toInt(rawMinsInput.value, 0)); }, recalc: recalcConvert });
+  wireNumericInput(tzHourInput,  { onInput: function(){ setTzTracking(false); }, onBlur: function(){ tzHourInput.value  = clamp(toInt(tzHourInput.value, 12), 1, 12); }, recalc: recalcConvert });
+  wireNumericInput(tzMinInput,   { onInput: function(){ setTzTracking(false); }, onBlur: function(){ tzMinInput.value   = pad2(clamp(toInt(tzMinInput.value, 0), 0, 59)); }, recalc: recalcConvert });
+
+  // Foreground / background lifecycle
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) {
+      clearClockTimer();
+    } else {
+      if (state.trackingNow) useCurrentTime();
+      if (state.tzTrackingNow) useCurrentTzTime();
+      recalcTotals();
+      renderZones();
+      recalcConvert();
+    }
+  });
+  window.addEventListener('focus', function(){
+    if (!document.hidden) {
+      if (state.trackingNow) useCurrentTime();
+      if (state.tzTrackingNow) useCurrentTzTime();
+    }
+  });
+
+  // ---- Boot ----
+  var restored = loadState();
+  applyMeridiem(state.isPM);
+  applyFromPM(state.fromPM);
+  applyToPM(state.toPM);
+  applyTzPM(state.tzPM);
+  addModeBtn.classList.toggle('active', state.mode === 'add');
+  subModeBtn.classList.toggle('active', state.mode === 'sub');
+  renderZones();
+  syncSettingsUI();
+  setDecMode(state.decMode);
+  switchConvertSub(state.convertSub);
+
+  if (!restored || state.trackingNow) {
+    useCurrentTime();
+  } else {
+    setTracking(false);
+    recalcThen();
+  }
+  if (!restored || state.tzTrackingNow) {
+    useCurrentTzTime();
+  } else {
+    setTzTracking(false);
+    recalcConvert();
+  }
+  recalcBetween();
+  recalcTotals();
+  switchMode(state.activeMode);
+})();
+</script>
+</body>
+</html>

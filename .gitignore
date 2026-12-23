@@ -1,0 +1,28 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+app/build/
+dist/
+captures/
+.navigation/
+output.json
+
+# Local environment & IDE files
+local.properties
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Built APKs and signing keys (never commit signing keys or binaries)
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Node test dependencies
+node_modules/
+test-results/
+playwright-report/
