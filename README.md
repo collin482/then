@@ -4,6 +4,8 @@
 
 **Then** is a clean, 100% offline, ad-free OLED dark-mode Android time calculator built for 12-hour AM/PM clarity—no mental rollover math past 60 minutes, 60 seconds, 12 o'clock, or midnight.
 
+> **Note — Personal Project Shared As-Is:** I built **Then** for my own everyday use as a vibe-coded, AI-assisted project (built with Antigravity / Gemini, originally started with Claude). I'm putting it out here publicly under the 0BSD license in case anyone else finds it handy, strictly **as-is**—I'm not a full-time app maintainer and generally won't be responding to bug reports or feature requests. Feel free to fork it and make it your own!
+
 ---
 
 ## Installing on Android
