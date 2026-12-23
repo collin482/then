@@ -410,6 +410,17 @@ try {
     });
   }
 
+  // 10. Desktop short window does NOT hide navigation bar (only coarse-pointer / native IME triggers compact mode)
+  await test('Desktop short window (800x480) keeps bottom nav visible and browser copy fallback works', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 800, height: 480 } });
+    const p = await ctx.newPage();
+    await p.goto(indexUrl);
+    assert.equal(await p.locator('#nav-then').isVisible(), true);
+    await p.locator('#thenResultCard').click();
+    assert.ok((await p.locator('#copyToast').innerText()).includes('Copied'));
+    await ctx.close();
+  });
+
   console.log(`\nAll ${passed} v1.2 checks passed!`);
 } finally {
   await browser.close();

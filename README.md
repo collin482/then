@@ -1,6 +1,14 @@
 # Then
 
+> **Try it live in your browser:** [**collin482.github.io/then →**](https://collin482.github.io/then/)
+>
 > **Download for Android:** [**Get the Latest Signed APK →**](https://github.com/collin482/then/releases/latest)
+
+<p>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.then.timeahead%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fcollin482%2Fthen%22%2C%22author%22%3A%22collin482%22%2C%22name%22%3A%22Then%22%7D">
+    <img src="docs/obtainium-badge.svg" alt="Get it on Obtainium" height="48">
+  </a>
+</p>
 
 **Then** is a clean, 100% offline, ad-free OLED dark-mode Android time calculator built for 12-hour AM/PM clarity—no mental rollover math past 60 minutes, 60 seconds, 12 o'clock, or midnight.
 
@@ -8,11 +16,23 @@
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screen-then.png" alt="Then main OLED screen" width="240" />
+  &nbsp;
+  <img src="docs/screen-timezone.png" alt="Convert Time Zone with Arizona Time sync" width="240" />
+  &nbsp;
+  <img src="docs/screen-gboard.png" alt="Dynamic Keyboard Compact Mode" width="240" />
+</p>
+
+---
+
 ## Installing on Android
 
 Because **Then** is distributed directly from GitHub Releases rather than the Play Store:
 
-1. Tap [**Get the Latest Signed APK →**](https://github.com/collin482/then/releases/latest) on your Android phone.
+1. Tap [**Get the Latest Signed APK →**](https://github.com/collin482/then/releases/latest) on your Android phone (or use the **Obtainium** button above for automatic updates).
 2. Under **Assets**, tap the `Then-v….apk` file to download it.
 3. Open the downloaded file to install. If Android asks, allow your browser to **"Install unknown apps"** (a standard one-time Android prompt for apps outside the Play Store).
    - Future updates signed with the same release key install smoothly right on top without losing your settings.
@@ -41,10 +61,13 @@ Four plain-English modes in a simple bottom bar—each with a built-in **`i`** g
 
 ---
 
-## Privacy & Offline Guarantee
+## Privacy, Security & Verification
 
 - **Zero Android permissions:** `AndroidManifest.xml` declares **no permissions at all**—not even `INTERNET`. Android itself blocks network access, verified automatically on every build with `aapt2 dump permissions`.
-- **No ads, no trackers, no third-party SDKs.**
+- **No ads, no trackers, no third-party libraries.**
+- **Verify downloads:** Every GitHub Release includes a matching `.sha256` checksum file, and all official APKs are signed with the same release certificate:
+  - **Signing certificate SHA-256 fingerprint:**
+    `51704adad4a074be96966be515da29f0f85ea91f093bd4cec837172924d637ae`
 
 ## Building From Source
 

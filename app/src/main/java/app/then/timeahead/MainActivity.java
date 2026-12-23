@@ -38,7 +38,9 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
-        s.setAllowFileAccess(true);
+        // Disable general file:// and content:// access (bundled file:///android_asset/ remains allowed).
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
 
         web.addJavascriptInterface(new NativeBridge(), "ThenNative");
 

@@ -6,6 +6,9 @@ on:
     paths-ignore:
       - 'README.md'
       - 'AGENTS.md'
+      - 'LICENSE'
+      - 'docs/**'
+      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -102,12 +105,21 @@ jobs:
             echo "Verified: APK signature is valid."
           fi
 
+      - name: Generate SHA-256 checksum
+        if: steps.signing.outputs.signed == 'true'
+        run: |
+          (cd dist && sha256sum "$(basename "$APK_PATH")" > "$(basename "$APK_PATH").sha256")
+          cat "${APK_PATH}.sha256"
+          echo "SHA_PATH=${APK_PATH}.sha256" >> "$GITHUB_ENV"
+
       - name: Upload Signed APK Artifact
         if: steps.signing.outputs.signed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Then-${{ env.RELEASE_TAG }}
-          path: ${{ env.APK_PATH }}
+          path: |
+            ${{ env.APK_PATH }}
+            ${{ env.SHA_PATH }}
           retention-days: 30
 
       - name: Publish Signed APK to GitHub Releases
@@ -115,6 +127,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$RELEASE_TAG" "$APK_PATH" \
+          APK_SHA=$(awk '{print $1}' "$SHA_PATH")
+          gh release create "$RELEASE_TAG" "$APK_PATH" "$SHA_PATH" \
             --title "Then $RELEASE_TAG" \
-            --notes "Signed release APK built automatically on commit ${GITHUB_SHA::7}. OLED Carbon theme, 4 modes (Then / Between / Totals / Convert), Dynamic Gboard Compact Mode, zero permissions, 100% offline."
+            --notes "Signed release APK built automatically on commit ${GITHUB_SHA::7}. Zero permissions, 100% offline.
+
+**APK SHA-256:** \`${APK_SHA}\`"
