@@ -128,8 +128,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           APK_SHA=$(awk '{print $1}' "$SHA_PATH")
+          NOTES=$(printf 'Signed release APK built automatically on commit %s. Zero permissions, 100%% offline.\n\n**APK SHA-256:** `%s`' "${GITHUB_SHA::7}" "$APK_SHA")
           gh release create "$RELEASE_TAG" "$APK_PATH" "$SHA_PATH" \
             --title "Then $RELEASE_TAG" \
-            --notes "Signed release APK built automatically on commit ${GITHUB_SHA::7}. Zero permissions, 100% offline.
-
-**APK SHA-256:** \`${APK_SHA}\`"
+            --notes "$NOTES"
